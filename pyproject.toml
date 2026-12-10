@@ -7,7 +7,7 @@ description = "Hermes Agent plugin: web_extract fallback chain Jina -> Bright Da
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Pressimize" }, { name = "Claude (Anthropic)" }]
-# Ships with Hermes (core dependency); pinned to the version of Hermes v0.21.6.
+# Ships with Hermes (core dependency); pinned to the version of Hermes v0.23.1.
 dependencies = ["httpx==0.28.1"]
 
 [dependency-groups]
