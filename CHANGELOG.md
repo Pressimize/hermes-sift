@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 – 2026-12-11
+
+Firecrawl no longer receives URLs on X/Twitter; one X page cost 30 credits in web benchmark v2. No change to the default order, the checks or the settings.
+
+**Changed behaviour**
+
+- URLs whose host is `x.com` or `twitter.com` or a subdomain (common spellings, see A2) skip the Firecrawl stage without a request; the log shows `firecrawl=skipped`, and the chain goes on to the next stage (A2, D45). A setup whose only other stages are missing or fail now gets an error for such URLs instead of Firecrawl's result.
+
+**Docs:** design (A2 with the sites Firecrawl refuses outright, L1, section 13 on `Accept-Language`, D45), troubleshooting (`skipped`, Firecrawl 403 and 429).
+
 ## 0.5.0 – 2026-10-30
 
 The plugin is now called Sift; the repository moved to `Pressimize/hermes-sift` (the old address redirects). No change to the chain, the checks or the returned text apart from the name in the notes and error texts.

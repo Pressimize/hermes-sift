@@ -2,7 +2,7 @@
 # $HERMES_HOME/plugins/ without this file (design I3: no pyproject.toml inside the plugin directory).
 [project]
 name = "hermes-sift"
-version = "0.5.0"
+version = "0.5.1"
 description = "Hermes Agent plugin: web_extract fallback chain Jina -> Bright Data -> Firecrawl -> Keenable, Tavily optional"
 requires-python = ">=3.11"
 license = "MIT"

@@ -13,9 +13,10 @@ reports a used-up quota or a blocked account (K7: only that starts a pause, neve
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 
@@ -35,6 +36,8 @@ KEENABLE_DEADLINE = 25.0
 ERROR_MAX = 200  # A4
 KEY_MIN = 8  # S3: a shorter value is not masked as a key
 FIRECRAWL_PDF_MAX_PAGES = 30  # Firecrawl bills one credit per PDF page
+# A2, D45: not sent to Firecrawl; one X page cost 30 credits in web benchmark v2 (other pages 1-2)
+FIRECRAWL_SKIP_HOSTS = frozenset({"x.com", "twitter.com"})
 SERVER_MARGIN = 5.0  # seconds a provider gets less than the request, so that it answers before the deadline
 
 # D7: Firecrawl accepts cached copies of at most one hour.
@@ -223,10 +226,25 @@ async def jina(client: httpx.AsyncClient, url: str, key: str, *, deadline: float
         return _error("Jina", _describe(exc), _describe(exc))
 
 
+def _firecrawl_skips(url: str) -> bool:
+    """D45: the input host is one of FIRECRAWL_SKIP_HOSTS or a subdomain, compared after Python's IDNA codec, so that
+    common other spellings (case, trailing dot, full-width letters, ideographic full stop) match too. A cost guard,
+    not a block: rarer spellings (percent-encoded hosts, characters newer than Unicode 3.2) are not covered. Raises
+    ValueError for a URL that cannot be parsed; the caller turns it into an error."""
+    host = urlsplit(url).hostname or ""
+    with contextlib.suppress(UnicodeError):  # not encodable as a host name: compared as it is
+        host = host.encode("idna").decode("ascii")
+    host = host.lower().rstrip(".")
+    return any(host == h or host.endswith("." + h) for h in FIRECRAWL_SKIP_HOSTS)
+
+
 async def firecrawl(client: httpx.AsyncClient, url: str, key: str, *, deadline: float) -> dict:
-    """A2: scrape one URL; a status of the target page outside 2xx, except 304, counts as an error (D9)."""
+    """A2: scrape one URL; a status of the target page outside 2xx, except 304, counts as an error (D9). Hosts in
+    FIRECRAWL_SKIP_HOSTS and their subdomains are not sent (D45)."""
     timeout_ms = int(max(1.0, deadline - SERVER_MARGIN) * 1000)
     try:
+        if _firecrawl_skips(url):
+            return _error("Firecrawl", "skipped, X/Twitter is not sent to Firecrawl (cost)", "skipped")
         response = await _request(
             client,
             deadline,

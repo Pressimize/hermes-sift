@@ -133,7 +133,7 @@ def test_manifest_and_register():  # S1, N4
 
 def test_version_is_the_same_in_both_files():  # N21, P1
     project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert manifest()["version"] == project["version"] == "0.5.0"
+    assert manifest()["version"] == project["version"] == "0.5.1"
 
 
 def test_display_name_names_the_chain():  # N1

@@ -456,6 +456,51 @@ def test_firecrawl_429_and_success_false_are_no_quota():  # N16, A2: HTTP 200 wi
     assert out == {"error": "Firecrawl: API 200: 402 Payment Required", "code": "api_200"}
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://x.com/someone",
+        "https://twitter.com/someone/status/1",
+        "https://mobile.twitter.com/a",
+        "https://X.COM./a",
+        "https://x\u3002com/a",  # ideographic full stop: the same host in IDNA
+        "https://\uff58.com/a",  # full-width x
+        "https://x.com:8443/a",
+        "https://someone@x.com/a",
+    ],
+)
+def test_firecrawl_skips_expensive_hosts_without_a_request(url):  # A2, D45
+    handler, seen = recorder(httpx.Response(200, json=firecrawl_reply()))
+    out = call(fetchers.firecrawl, handler, url, "k")
+    assert seen == []
+    assert out == {
+        "error": "Firecrawl: skipped, X/Twitter is not sent to Firecrawl (cost)",
+        "code": "skipped",
+    }
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://notx.com/a",
+        "https://x.com.example/a",
+        "https://example.com/?r=x.com",
+        "https://x.com@example.com/a",  # userinfo, the host is example.com
+        "https://b\u00fccher.de/a",  # an IDN host is still sent
+    ],
+)
+def test_firecrawl_sends_hosts_that_only_look_alike(url):  # D45: the host itself or a subdomain, nothing else
+    handler, seen = recorder(httpx.Response(200, json=firecrawl_reply()))
+    out = call(fetchers.firecrawl, handler, url, "k")
+    assert len(seen) == 1 and "error" not in out
+
+
+def test_firecrawl_unparsable_url_is_an_error_not_an_exception():  # D45, A0: a fetcher never raises
+    handler, seen = recorder(httpx.Response(200, json=firecrawl_reply()))
+    out = call(fetchers.firecrawl, handler, "https://[x.com/a", "k")
+    assert seen == [] and out["error"].startswith("Firecrawl: ")
+
+
 @pytest.mark.parametrize("data", ["markdown text", [{"markdown": "x"}], {"markdown": "x" * 600, "metadata": "nope"}])
 def test_firecrawl_data_that_is_no_object_is_malformed(data):  # N02 of v0.2
     out = call(fetchers.firecrawl, reply(httpx.Response(200, json={"success": True, "data": data})), U, "k")

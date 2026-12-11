@@ -167,7 +167,7 @@ Every URL that passes Hermes' blocklist is sent to **Keenable** (the reference c
 |---|---|---|---|
 | Jina | every URL (default order) | without a key free at 20 requests/min; a new key comes with 10 million tokens | tokens of the returned text; failed requests are not billed |
 | Bright Data | when Jina fails or is suspect | 5,000 requests/month for new accounts, shared with Bright Data's other products, no carry-over | 1 request per URL; only successful requests are billed |
-| Firecrawl | when Jina and Bright Data fail or are suspect | see [evaluation.md](docs/evaluation.md#free-tiers-and-costs-vendor-pages-2026-10-09) | 1 credit per page, also for target 403/404 pages it returns; PDFs 1 credit per page, capped at 30 pages |
+| Firecrawl | when Jina and Bright Data fail or are suspect | see [evaluation.md](docs/evaluation.md#free-tiers-and-costs-vendor-pages-2026-10-09) | 1 credit per page, also for target 403/404 pages it returns; PDFs 1 credit per page, capped at 30 pages; URLs on X/Twitter are not sent (one X page cost 30 credits in the benchmark, D45) |
 | Tavily | only when enabled in `SIFT_ORDER`; then when the earlier stages fail or are suspect | 1,000 credits/month | `extract_depth: advanced`: 2 credits per 5 successful URLs; failures are free |
 | Keenable | every URL (reference copy) | 100,000 requests/month, search and fetch combined | 1 request per URL |
 

@@ -74,6 +74,7 @@ Each stage appears as `<stage>=<outcome>`, in order, Keenable last. The outcomes
 | `no_time` | any | Less than 10 s of the URL's budget left (Z1); for Keenable: its copy was not ready in the time left | stage skipped |
 | `paused` | any | The provider's API reported a used-up quota earlier; no request until the pause ends (K7) | stage skipped |
 | `interrupted` | any | The user stopped the turn (S8); for Keenable only when its copy had not arrived yet | stage skipped |
+| `skipped` | Firecrawl | Input host is `x.com` or `twitter.com` or a subdomain; not sent, because one X page cost 30 credits in the benchmark (D45) | stage skipped |
 
 **Keenable only, when the URL ended before its turn (K3):**
 
@@ -100,6 +101,12 @@ The key is wrong or missing in the profile's `.env`. Hermes reads keys per profi
 
 **`jina=api_429`.**
 Jina's limit without a key is 20 requests per minute, counted per IP. Several agents behind one address share it. Set `JINA_API_KEY`; no pause is started, the chain goes on to Bright Data (Jina is the first stage by default, so a 429 shows up often when several agents share one address).
+
+**Firecrawl refuses reddit.com, nytimes.com or LinkedIn (`firecrawl=api_<status>`).**
+Firecrawl refuses some sites outright: a 403 *we do not support this site* for reddit.com and nytimes.com, and *Enrichment is not enabled* for LinkedIn company pages. Expected; the chain moves on to the stages still configured and in time.
+
+**`firecrawl=api_429` although credits are left.**
+Firecrawl counts every API request against its rate limit, credit queries included. A 429 (*Rate limit exceeded … Upgrade your plan*) is that limit, not a used-up quota, and starts no pause.
 
 **`brightdata=brd_proxy_error` on government or other public-sector sites.**
 Without KYC, Bright Data refuses government sites and some other categories, and honours robots.txt. Expected; the other stages fetch these pages (D33).
@@ -152,6 +159,8 @@ Jina and Keenable are asked for every URL (default order); the later stages only
 - sites that block Jina and Bright Data;
 - PDFs, which cost 1 credit per page (capped at 30, A2);
 - target 403/404 pages, which Firecrawl bills when it returns a document.
+
+URLs whose input host is X/Twitter are not sent to Firecrawl (one X page cost 30 credits in the benchmark, D45).
 
 The counts per stage in the log show which sites cause it.
 
